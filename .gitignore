@@ -1,0 +1,31 @@
+# 编译输出目录 (Keil / CMake / VS Code)
+build/
+Objects/
+Listings/
+Debug/
+Release/
+
+# 编译产物
+*.o
+*.obj
+*.axf
+*.hex
+*.bin
+*.map
+*.lst
+*.d
+*.crf
+*.dep
+*.lnp
+
+# IDE 与编辑器配置
+.vscode/
+.idea/
+*.uvguix.*
+*.uvoptx
+*.bak
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
