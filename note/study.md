@@ -215,9 +215,17 @@ project/
 | `sdkconfig.defaults(.esp32/.c3/…)` | 可选：固化默认配置；blink 支持 12 种芯片才有 12 个，自建项目最多一个 `sdkconfig.defaults` |
 | `sdkconfig.ci`、`pytest_*.py`、`README.md` | 乐鑫官方仓库的 CI 测试和文档，自建项目不需要 |
 | `.clangd` / `.vscode` / `.devcontainer` | 编辑器/工具配置，与编译无关 |
-| `idf_component.yml` | **依赖清单**（blink→led_strip；http_request→protocol_examples_common，WiFi 设置就来自后者） |
 
-> 自建项目第一次 `idf.py build` 会自动生成其余全部文件，按需生长。
+
+## 十一、串口控灯：任务、状态机与闪烁函数
+
+- `cmd_task` 收串口行；`process_command()` 解析后把命令结构体复制进 FreeRTOS 队列。
+- `led_task` 是 LED 状态和 GPIO 输出的唯一拥有者：收到命令就更新模式；闪烁时等待间隔或新命令，避免空转，也能及时响应停止命令。
+- `ledstate_scan()` 按当前模式选择动作：灭、常亮，或调用 `led_blink_step()`。
+- `led_blink_step()` 只翻转一次并记录时间；任务负责决定何时再次调用。普通函数调用不会创建任务。
+- STM32 类比：任务像持续运行的主循环，状态分支像模式选择，闪烁 step 函数像一次 GPIO 操作；FreeRTOS 队列负责任务间传递命令。
+- `LED.state` 是工作模式，当前亮灭电平是另一信息；闪烁模式下当前电平可亮也可灭。
+
 
 ### 10.5 官方网络示例（`examples/protocols/`）对比与上手路径
 | 文件夹 | 角色 | 技术 |
