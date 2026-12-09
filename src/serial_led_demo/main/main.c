@@ -1,4 +1,6 @@
-#include <stdlib.h> // atoi
+#include <ctype.h> // isspace
+#include <errno.h> // ERANGE
+#include <stdlib.h> // strtol
 #include <string.h> // strcmp/strncmp
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -79,14 +81,30 @@ static void process_command(const char *line)
     }
     else if (strncmp(line, "blink ", 6) == 0)
     {
-        int ms = atoi(line + 6);
-        if (ms < 20 || ms > 5000)
+        const char *number = line + 6;
+        char *end;
+        errno = 0;
+        long ms = strtol(number, &end, 10);
+
+        if (end == number || errno == ERANGE)
         {
-            ESP_LOGW(TAG, "翻转间隔须在 20~5000 ms");
+            ESP_LOGW(TAG, "无效参数：请输入 20~5000 的整数毫秒");
             return;
         }
+
+        while (*end != '\0' && isspace((unsigned char)*end))
+        {
+            end++;
+        }
+
+        if (*end != '\0' || ms < 20 || ms > 5000)
+        {
+            ESP_LOGW(TAG, "无效参数：请输入 20~5000 的整数毫秒");
+            return;
+        }
+
         command.type = CMD_BLINK;
-        command.blink_interval_ms = ms;
+        command.blink_interval_ms = (int)ms;
     }
     else if (strcmp(line, "led on") == 0)
     {
