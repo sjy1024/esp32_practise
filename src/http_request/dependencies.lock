@@ -1,4 +1,14 @@
 dependencies:
+  espressif/cjson:
+    component_hash: e788323270d90738662d66fffa910bfe1fba019bba087f01557e70c40485b469
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.7.19~2
   espressif/ethernet_init:
     component_hash: 6268f857d06a1c414d38d38d74632e0d94074f8f653106bfa4a1d475a74f8fe0
     dependencies:
@@ -138,20 +148,6 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 1.4.1
-  espressif/ip101:
-    component_hash: ca74de570dda7c2e79ce501b935638b2957fd9ac42424ed30d854f1962970471
-    dependencies:
-    - name: idf
-      require: private
-      version: '>=6.0'
-    source:
-      registry_url: https://components.espressif.com
-      type: service
-    targets:
-    - esp32
-    - esp32p4
-    - esp32s31
-    version: 1.1.0
   idf:
     source:
       type: idf
@@ -167,7 +163,8 @@ dependencies:
       type: local
     version: '*'
 direct_dependencies:
+- espressif/cjson
 - protocol_examples_common
-manifest_hash: 9a9520c926aa0a3e6ab6efa4fb14c3591e654d3887543776c1f730f359b02661
+manifest_hash: 6cc2ef965391cf5ccc95d7970ac8b94e57a481dbfbf2e429c04e504a8c8f0f6b
 target: esp32
 version: 3.0.0

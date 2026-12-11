@@ -41,7 +41,15 @@
 | `r < 0` | 出错或超时，查 errno |
 
 - **为什么循环读**：TCP 是字节流，没有消息边界；缓冲区 64B，响应上千字节，必须分多次收。和串口收数据要自己拼帧一个道理。
-- **为什么能退出**：响应头 `Connection: close` → 服务器发完即关 → read 返回 0 → `while(r>0)` 退出。日志 `Last read return=0` 是正常结束。
+- **为什么能退出**：响应头 `Connection: close` → 服务器发完即关 → read 返回 0 → `while(r>0)` 退出。日志 `connection closed by server` 是正常结束。
+- **改造后（2026-12-10）**：循环里 `r<0` 时立刻把 errno 存进局部变量再 `break`（后事打日志等调用都可能覆盖 errno）；`EAGAIN/EWOULDBLOCK` 打 WARN=超时，其他打 ERROR=真错误；循环外只有 `r==0` 才打"正常关闭"。
+
+## HTTP 响应解析（2026-12-10 第二步）
+
+- 响应结构：`状态行\r\n 头字段...\r\n \r\n 体`。分割点是**第一个空行**（`\r\n\r\n`），之后全是 body。
+- 为什么用状态机：TCP 是字节流，`\r\n\r\n` 这 4 个字节可能被拆在两个 read 返回里；用"已连续匹配数 `crlf_match`"跨块续接，和串口拼帧状态机同理。
+- 失配重置规则：失配后若当前字符是 `\r` 则记 1（可能是新分隔符的开头），否则归 0。
+- 日志：`headers end, body starts here` 标记边界；收尾打状态行 + `total/header/body` 字节数。
 
 ## 请求报文结构（第 33–36 行 REQUEST）
 
